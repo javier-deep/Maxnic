@@ -21,8 +21,10 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Esta app necesita acceso a la cámara para escanear códigos QR de los cursos",
         "NSMicrophoneUsageDescription": "Esta app necesita acceso al micrófono para grabar audio en las lecciones",
-        "NSPhotoLibraryUsageDescription": "Permite acceso a tu galería para subir imágenes de perfil"
-      }
+        "NSPhotoLibraryUsageDescription": "Permite acceso a tu galería para subir imágenes de perfil",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.javierdeep.Dipaapp"
     },
     "android": {
       "adaptiveIcon": {

@@ -589,92 +589,89 @@ export default function Perfil() {
         styles.streakIcons,
         { marginVertical: verticalScale(10) }
       ]}>
-        {[...Array(10)].map((_, index) => (
-          <View key={index} style={{ alignItems: 'center', justifyContent: 'center', width: moderateScale(32), position: 'relative' }}>
-            {/* Humo animado */}
-            {index < streakCount && (
-              <>
-                {[0, 1, 2].map(smokeIdx => (
-                  <Animatable.View
-                    key={smokeIdx}
-                    animation="fadeInUp"
-                    iterationCount="infinite"
-                    duration={1200 + smokeIdx * 400 + index * 80}
-                    delay={smokeIdx * 300}
-                    style={{
-                      position: 'absolute',
-                      top: -moderateScale(18 + smokeIdx * 7),
-                      left: moderateScale(7 + smokeIdx * 2),
-                      zIndex: 1,
-                      opacity: 0.5 - smokeIdx * 0.15,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: moderateScale(7 + smokeIdx * 2),
-                        height: moderateScale(7 + smokeIdx * 2),
-                        borderRadius: moderateScale(4 + smokeIdx * 2),
-                        backgroundColor: '#b0b0b0',
-                        opacity: 0.5 - smokeIdx * 0.15,
-                      }}
-                    />
-                  </Animatable.View>
-                ))}
-                {/* Chispas/destellos animados */}
-                {[0, 1, 2, 3].map(sparkIdx => (
-                  <Animatable.View
-                    key={sparkIdx}
-                    animation="pulse"
-                    iterationCount="infinite"
-                    duration={800 + sparkIdx * 200}
-                    delay={sparkIdx * 250}
-                    style={{
-                      position: 'absolute',
-                      top: -moderateScale(10 + sparkIdx * 2),
-                      left: moderateScale(12 + sparkIdx * 3),
-                      zIndex: 2,
-                      opacity: 0.7 - sparkIdx * 0.15,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: moderateScale(4 + sparkIdx),
-                        height: moderateScale(4 + sparkIdx),
-                        borderRadius: moderateScale(2 + sparkIdx),
-                        backgroundColor: '#fff200',
-                        opacity: 0.7 - sparkIdx * 0.15,
-                        shadowColor: '#fff200',
-                        shadowOpacity: 0.7,
-                        shadowRadius: 4,
-                      }}
-                    />
-                  </Animatable.View>
-                ))}
-              </>
-            )}
-            {/* Flama animada con brillo y movimiento */}
-            <Animatable.View
-              animation={index < streakCount ? "swing" : undefined}
-              iterationCount={index < streakCount ? "infinite" : 1}
-              duration={1200 + index * 100}
-              style={{ alignItems: 'center', justifyContent: 'center' }}
-            >
+        {[...Array(10)].map((_, index) => {
+          // Animación para flamas encendidas
+          let flameAnim = undefined;
+          if (index < streakCount) {
+            if (index === streakCount - 1 && streakCount === 10) {
+              flameAnim = 'tada';
+            } else if (index % 3 === 0) {
+              flameAnim = 'pulse';
+            } else if (index % 3 === 1) {
+              flameAnim = 'swing';
+            } else {
+              flameAnim = 'bounce';
+            }
+          }
+          // Generar múltiples humos y chispas para mayor realismo
+          const humos = index < streakCount ? [
+            { top: -18, left: 6, size: 14, delay: 0, opacity: 0.7 },
+            { top: -24, left: 12, size: 10, delay: 400, opacity: 0.5 },
+            { top: -20, left: 0, size: 8, delay: 800, opacity: 0.4 }
+          ] : [];
+          const chispas = index < streakCount ? [
+            { top: 2, right: 2, size: 6, delay: 0, color: '#ffd700', opacity: 0.8 },
+            { top: -4, right: 10, size: 4, delay: 300, color: '#fff700', opacity: 0.6 },
+            { top: 8, right: -2, size: 5, delay: 600, color: '#ffec80', opacity: 0.7 }
+          ] : [];
+          return (
+            <View key={index} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {/* Flama principal animada */}
               <Animatable.View
-                animation={index < streakCount ? "pulse" : undefined}
-                iterationCount={index < streakCount ? "infinite" : 1}
+                animation={flameAnim}
+                iterationCount={flameAnim ? 'infinite' : 1}
                 duration={900}
-                style={{ alignItems: 'center', justifyContent: 'center' }}
+                style={styles.flameIcon}
               >
                 <Ionicons
-                  name={index < streakCount ? "flame" : "flame-outline"}
+                  name={index < streakCount ? 'flame' : 'flame-outline'}
                   size={moderateScale(24)}
-                  color={index < streakCount ? "#ff6600" : "#ccc"}
-                  style={styles.flameIcon}
+                  color="#ff6600"
                 />
               </Animatable.View>
-            </Animatable.View>
-          </View>
-        ))}
+              {/* Humos animados */}
+              {humos.map((humo, i) => (
+                <Animatable.View
+                  key={`humo${i}`}
+                  animation="fadeInUp"
+                  iterationCount="infinite"
+                  duration={1800}
+                  delay={humo.delay}
+                  style={{
+                    position: 'absolute',
+                    top: humo.top,
+                    left: humo.left,
+                    width: humo.size,
+                    height: humo.size,
+                    borderRadius: humo.size / 2,
+                    backgroundColor: 'rgba(180,180,180,0.25)',
+                    opacity: humo.opacity,
+                  }}
+                />
+              ))}
+              {/* Chispas animadas */}
+              {chispas.map((chispa, i) => (
+                <Animatable.View
+                  key={`chispa${i}`}
+                  animation="bounceIn"
+                  iterationCount="infinite"
+                  duration={1200}
+                  delay={chispa.delay}
+                  style={{
+                    position: 'absolute',
+                    top: chispa.top,
+                    right: chispa.right,
+                    width: chispa.size,
+                    height: chispa.size,
+                    borderRadius: chispa.size / 2,
+                    backgroundColor: chispa.color,
+                    opacity: chispa.opacity,
+                  }}
+                />
+              ))}
+            </View>
+          );
+        })}
       </View>
 
       {streakCount === 0 && totalCompleted > 0 && (

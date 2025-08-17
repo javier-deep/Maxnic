@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react';
-import ConfettiCannon from 'react-native-confetti-cannon';
 import {
   View,
   Text,
@@ -23,7 +22,6 @@ import * as Animatable from 'react-native-animatable';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import { Ionicons } from '@expo/vector-icons';
-// ...existing code...
 import { useAuth } from '../context/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -68,17 +66,9 @@ const getSafeAreaPadding = (insets) => {
       ? hp(1) 
       : insets.bottom,
   };
-
 };
 
 const Principal = () => {
-  // Estados para animaciones de íconos
-  const [micAnim, setMicAnim] = useState('bounceIn');
-  const [flameAnim, setFlameAnim] = useState('bounceIn');
-  const [pawAnim, setPawAnim] = useState('bounceIn');
-  const [pawKey, setPawKey] = useState(0); // Para reiniciar animación
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [animatedAchievementCount, setAnimatedAchievementCount] = useState(0);
   const navigation = useNavigation();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
@@ -98,6 +88,12 @@ const Principal = () => {
 
   // Estado para el menú desplegable
   const [menuVisible, setMenuVisible] = useState(false);
+
+  // Animaciones de iconos header
+  const [micAnim, setMicAnim] = useState('pulse');
+  const [flameAnim, setFlameAnim] = useState('pulse');
+  const [pawAnim, setPawAnim] = useState('pulse');
+  const [pawKey, setPawKey] = useState(0); // Para reiniciar animación
   
   // Estado para el modal de logro
   const [showAchievementModal, setShowAchievementModal] = useState(false);
@@ -294,25 +290,10 @@ const Principal = () => {
       dipaLover: true
     };
     
-  saveAchievements(newAchievements);
-  setShowAchievementModal(true);
-  setShowConfetti(true);
-  // Animación de conteo de logros
-  useEffect(() => {
-    let count = 0;
-    const target = Object.values(achievements).filter(Boolean).length;
-    if (target > 0) {
-      setAnimatedAchievementCount(0);
-      const interval = setInterval(() => {
-        count++;
-        setAnimatedAchievementCount(count);
-        if (count >= target) clearInterval(interval);
-      }, 120);
-      return () => clearInterval(interval);
-    } else {
-      setAnimatedAchievementCount(0);
-    }
-  }, [achievements]);
+    saveAchievements(newAchievements);
+    
+    // Mostrar modal en lugar de alerta
+    setShowAchievementModal(true);
   };
 
   useEffect(() => {
@@ -461,31 +442,31 @@ const Principal = () => {
             }
           ]}>
             <View style={[styles.iconGroup, { marginHorizontal: isTablet ? wp(8) : wp(5) }]}> 
-              <TouchableOpacity onPress={() => { setMicAnim('tada'); setTimeout(() => setMicAnim('bounceIn'), 700); openYouTubeChannel(); }}> 
-                <Animatable.View animation={micAnim} duration={700} style={styles.headerStatItem}> 
+              <TouchableOpacity onPress={() => { setMicAnim('tada'); setTimeout(() => setMicAnim('bounce'), 700); openYouTubeChannel(); }}>
+                <Animatable.View animation={micAnim} iterationCount="infinite" duration={1200} style={styles.headerStatItem}>
                   <View style={[styles.headerStatIcon, { backgroundColor: '#6ab04c' }]}> 
                     <Ionicons name="mic" size={getIconSize(14)} color="white" /> 
-                  </View> 
-                  <Text style={styles.headerStatValue}>1</Text> 
-                </Animatable.View> 
-              </TouchableOpacity> 
-              <TouchableOpacity onPress={() => { setFlameAnim('tada'); setTimeout(() => setFlameAnim('bounceIn'), 700); }}> 
-                <Animatable.View animation={flameAnim} duration={700} style={styles.headerStatItem}> 
+                  </View>
+                  <Text style={styles.headerStatValue}>1</Text>
+                </Animatable.View>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { setFlameAnim('tada'); setTimeout(() => setFlameAnim('pulse'), 700); }}>
+                <Animatable.View animation={flameAnim} iterationCount="infinite" duration={1200} style={styles.headerStatItem}>
                   <View style={[styles.headerStatIcon, { backgroundColor: '#e17055' }]}> 
                     <Ionicons name="flame" size={getIconSize(14)} color="white" /> 
-                  </View> 
-                  <Text style={styles.headerStatValue}>{completedCourses}</Text> 
-                </Animatable.View> 
-              </TouchableOpacity> 
-              <TouchableOpacity onPress={() => { setPawAnim('tada'); setPawKey(prev => prev + 1); setTimeout(() => setPawAnim('bounceIn'), 700); }}> 
-                <Animatable.View key={pawKey} animation={pawAnim} duration={700} style={styles.headerStatItem}> 
+                  </View>
+                  <Text style={styles.headerStatValue}>{completedCourses}</Text>
+                </Animatable.View>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { setPawAnim('tada'); setPawKey(prev => prev + 1); setTimeout(() => setPawAnim('swing'), 700); }}>
+                <Animatable.View key={pawKey} animation={pawAnim} iterationCount="infinite" duration={1200} style={styles.headerStatItem}>
                   <View style={[styles.headerStatIcon, { backgroundColor: '#6c5ce7' }]}> 
                     <Icon name="paw" size={getIconSize(14)} color="white" /> 
-                  </View> 
-                  <Text style={styles.headerStatValue}> 
-                    {Object.values(achievements).filter(Boolean).length} 
-                  </Text> 
-                </Animatable.View> 
+                  </View>
+                  <Text style={styles.headerStatValue}>
+                    {Object.values(achievements).filter(Boolean).length}
+                  </Text>
+                </Animatable.View>
               </TouchableOpacity>
             </View>
 
@@ -797,27 +778,6 @@ const Principal = () => {
 };
 
 const styles = StyleSheet.create({
-
-   instagramButton: {
-    backgroundColor: '#E1306C',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 4,
-    shadowColor: '#E1306C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  instagramButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 15,
-    letterSpacing: 1,
-  },
   safeArea: {
     flex: 1,
     backgroundColor: '#fff',
